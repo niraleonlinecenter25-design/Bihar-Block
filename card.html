@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bihar Health Card Generator</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        :root {
+            --primary: #1a5276;
+            --secondary: #3498db;
+            --accent: #e74c3c;
+            --light: #f8f9fa;
+            --dark: #2c3e50;
+            --success: #2ecc71;
+            --warning: #f39c12;
+            --muted: #6c757d;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a5276, #3498db);
+            color: #333;
+            min-height: 100vh;
+            padding: 15px;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 100%;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 20px;
+            padding: 15px;
+            border-radius: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+        
+        h1 {
+            font-size: 1.8rem;
+            margin-bottom: 8px;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.3);
+        }
+        
+        .subtitle {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+        
+        .app-container {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .panel {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+        }
+        
+        .panel-title {
+            color: var(--primary);
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--secondary);
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .panel-title i {
+            color: var(--secondary);
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 600;
+            color: var(--dark);
+            font-size: 0.95rem;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: all 0.3s;
+            background: #f8f9fa;
+        }
+        
+        input:focus, select:focus {
+            border-color: var(--secondary);
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+            outline: none;
+            background: white;
+        }
+        
+        .camera-section {
+            margin: 20px 0;
+            text-align: center;
+        }
+        
+        #camera-preview, #live-camera {
+            width: 150px;
+            height: 150px;
+            background-color: #f5f5f5;
+            border: 2px dashed var(--secondary);
+            border-radius: 10px;
+            margin: 0 auto 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+        
+        #camera-preview img, #live-camera video {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: cover;
+        }
+        
+        .camera-controls {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        
+        .btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            flex: 1;
+            min-width: 120px;
+        }
+        
+        .btn:hover {
+            background: #144360;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .btn-capture {
+            background: var(--success);
+        }
+        
+        .btn-capture:hover {
+            background: #27ae60;
+        }
+        
+        .btn-generate {
+            background: var(--accent);
+        }
+        
+        .btn-generate:hover {
+            background: #c0392b;
+        }
+        
+        .btn-download {
+            background: var(--success);
+        }
+        
+        .btn-download:hover {
+            background: #27ae60;
+        }
+        
+        .btn-ghost {
+            background: transparent;
+            color: var(--primary);
+            border: 1px solid var(--primary);
+        }
+        
+        .btn-ghost:hover {
+            background: rgba(26, 82, 118, 0.1);
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .action-buttons .btn {
+            flex: 1;
+        }
+        
+        /* Card Design */
+        .card-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .health-card {
+            width: 100%;
+            max-width: 350px;
+            height: 220px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 15px;
+            padding: 15px;
+            color: white;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .card-wave {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            opacity: 0.15;
+            background:
+                radial-gradient(400px 100px at 10% 20%, #ff9933 0%, transparent 30%),
+                radial-gradient(400px 100px at 50% 50%, #ffffff 0%, transparent 30%),
+                radial-gradient(400px 100px at 90% 80%, #138808 0%, transparent 30%);
+        }
+        
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .card-logo {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 18px;
+        }
+        
+        .card-title {
+            flex: 1;
+            text-align: center;
+        }
+        
+        .card-title h2 {
+            font-size: 1.1rem;
+            margin: 0;
+        }
+        
+        .card-title p {
+            font-size: 0.7rem;
+            margin: 0;
+            opacity: 0.9;
+        }
+        
+        .card-body {
+            display: flex;
+            gap: 12px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .card-photo {
+            width: 70px;
+            height: 70px;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 2px solid white;
+            background-color: #f5f5f5;
+        }
+        
+        .card-photo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .card-details {
+            flex: 1;
+        }
+        
+        .card-row {
+            display: flex;
+            margin-bottom: 5px;
+            font-size: 0.7rem;
+        }
+        
+        .card-label {
+            width: 60px;
+            font-weight: bold;
+            opacity: 0.9;
+        }
+        
+        .card-value {
+            flex: 1;
+            font-weight: 600;
+        }
+        
+        .card-id {
+            text-align: center;
+            margin-top: 8px;
+            font-weight: 900;
+            font-size: 1rem;
+            letter-spacing: 1px;
+        }
+        
+        .card-id-label {
+            text-align: center;
+            font-size: 0.65rem;
+            opacity: 0.9;
+            margin-top: 3px;
+        }
+        
+        .card-footer {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 30px;
+            background: linear-gradient(90deg, #f6b66b, #f7c78c);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 12px;
+            color: #081a2e;
+            font-weight: 700;
+            font-size: 0.65rem;
+        }
+        
+        .leaders {
+            display: flex;
+            gap: 8px;
+            margin-top: 8px;
+            justify-content: center;
+        }
+        
+        .leader-img {
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            overflow: hidden;
+            border: 1px solid white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f5f5f5;
+        }
+        
+        .leader-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .notification {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--success);
+            color: white;
+            padding: 12px 20px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        
+        .notification.show {
+            opacity: 1;
+        }
+        
+        .tab-container {
+            display: flex;
+            background: #f1f5f9;
+            border-radius: 10px;
+            padding: 5px;
+            margin-bottom: 15px;
+        }
+        
+        .tab {
+            flex: 1;
+            text-align: center;
+            padding: 10px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .tab.active {
+            background: white;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            color: var(--primary);
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        @media (min-width: 768px) {
+            .app-container {
+                flex-direction: row;
+                align-items: flex-start;
+            }
+            
+            .panel {
+                flex: 1;
+            }
+            
+            .card-container {
+                flex: 1;
+            }
+            
+            h1 {
+                font-size: 2.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>बिहार स्वास्थ्य कार्ड</h1>
+            <p class="subtitle">Bihar Health Card Generator</p>
+        </header>
+        
+        <div class="app-container">
+            <div class="panel">
+                <div class="tab-container">
+                    <div class="tab active" data-tab="form">Details</div>
+                    <div class="tab" data-tab="camera">Photo</div>
+                </div>
+                
+                <div class="tab-content active" id="form-tab">
+                    <div class="panel-title">
+                        <i class="fas fa-user-circle"></i>
+                        <span>Personal Information</span>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="name">Full Name</label>
+                        <input type="text" id="name" placeholder="Enter your full name">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="gender">Gender</label>
+                        <select id="gender">
+                            <option value="">Select Gender</option>
+                            <option>Male</option>
+                            <option>Female</option>
+                            <option>Other</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="dob">Date of Birth</label>
+                        <input type="date" id="dob">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="address">Address</label>
+                        <input type="text" id="address" placeholder="Enter your address in Bihar">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="aadhaar">Aadhaar Number</label>
+                        <input type="text" id="aadhaar" placeholder="1234 5678 9012" maxlength="12">
+                    </div>
+                    
+                    <div class="action-buttons">
+                        <button class="btn btn-generate" id="generateCardBtn">
+                            <i class="fas fa-id-card"></i> Generate Card
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="tab-content" id="camera-tab">
+                    <div class="panel-title">
+                        <i class="fas fa-camera"></i>
+                        <span>Capture Photo</span>
+                    </div>
+                    
+                    <div class="camera-section">
+                        <div id="camera-preview">
+                            <span>Photo Preview</span>
+                        </div>
+                        <div id="live-camera" class="hidden">
+                            <video id="video" autoplay playsinline></video>
+                        </div>
+                        
+                        <div class="camera-controls">
+                            <button class="btn" id="startCameraBtn">
+                                <i class="fas fa-camera"></i> Start Camera
+                            </button>
+                            <button class="btn btn-capture" id="capturePhotoBtn" disabled>
+                                <i class="fas fa-camera-retro"></i> Capture
+                            </button>
+                        </div>
+                        
+                        <div class="camera-controls">
+                            <button class="btn btn-ghost" id="uploadPhotoBtn">
+                                <i class="fas fa-upload"></i> Upload Photo
+                            </button>
+                            <input type="file" id="photoUpload" accept="image/*" class="hidden">
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="panel card-container">
+                <div class="panel-title">
+                    <i class="fas fa-address-card"></i>
+                    <span>Your Health Card</span>
+                </div>
+                
+                <div class="health-card">
+                    <div class="card-wave"></div>
+                    
+                    <div class="card-header">
+                        <div class="card-logo">भ</div>
+                        <div class="card-title">
+                            <h2>बिहार स्वास्थ्य कार्ड</h2>
+                            <p>Bihar Government - Health Department</p>
+                        </div>
+                    </div>
+                    
+                    <div class="card-body">
+                        <div class="card-photo">
+                            <img id="cardPhoto" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0iI2RkZCI+PHBhdGggZD0iTTEyLDEyQzE0LjIxLDEyIDE2LDEwLjIxIDE2LDhDMTYsNS43OSAxNC4yMSw0IDEyLDRDOS43OSw0IDgsNS43OSA4LDhDOCwxMC4yMSA5Ljc5LDEyIDEyLDEyTTEyLDE0QzkuMzMsMTQgNCwxNS4zMyA0LDE4VjIwSDIwVjE4QzIwLDE1LjMzIDE0LjY3LDE0IDEyLDE0WiIgLz48L3N2Zz4=" alt="User Photo">
+                        </div>
+                        
+                        <div class="card-details">
+                            <div class="card-row">
+                                <div class="card-label">Name:</div>
+                                <div class="card-value" id="cardName">-</div>
+                            </div>
+                            <div class="card-row">
+                                <div class="card-label">Gender:</div>
+                                <div class="card-value" id="cardGender">-</div>
+                            </div>
+                            <div class="card-row">
+                                <div class="card-label">DOB:</div>
+                                <div class="card-value" id="cardDob">-</div>
+                            </div>
+                            <div class="card-row">
+                                <div class="card-label">Address:</div>
+                                <div class="card-value" id="cardAddress">-</div>
+                            </div>
+                            
+                            <div class="card-id" id="cardId">BIH-XXXXXX</div>
+                            <div class="card-id-label">Bihar Health ID</div>
+                            
+                            <div class="leaders">
+                                <div class="leader-img">
+                                    <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0iI2ZmZmZmZiI+PHBhdGggZD0iTTEyLDJMMTIsMkwxMiwyQzcuNTgsMiA0LDUuNTggNCwxMEM0LDE0LjQyIDcuNTgsMTggMTIsMThDMTYuNDIsMTggMjAsMTQuNDIgMjAsMTBDMjAsNS41OCAxNi40MiwyIDEyLDJNMTIsMTZMOSwxMkw2LDE2SDE4TDE1LDEyTDEyLDE2WiIgLz48L3N2Zz4=" alt="PM Narendra Modi">
+                                </div>
+                                <div class="leader-img">
+                                    <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0iI2ZmZmZmZiI+PHBhdGggZD0iTTEyLDJMMTIsMkwxMiwyQzcuNTgsMiA0LDUuNTggNCwxMEM0LDE0LjQyIDcuNTgsMTggMTIsMThDMTYuNDIsMTggMjAsMTQuNDIgMjAsMTBDMjAsNS41OCAxNi40MiwyIDEyLDJNMTIsMTZMOSwxMkw2LDE2SDE4TDE1LDEyTDEyLDE2WiIgLz48L3N2Zz4=" alt="CM Nitish Kumar">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card-footer">
+                        <div>Issue: <span id="issueDate">-</span></div>
+                        <div>Valid: <span id="validDate">-</span></div>
+                    </div>
+                </div>
+                
+                <div class="action-buttons">
+                    <button class="btn btn-download" id="downloadCardBtn">
+                        <i class="fas fa-download"></i> Download Card
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="notification" id="notification">
+        <i class="fas fa-check-circle"></i>
+        <span id="notificationText">Card generated successfully!</span>
+    </div>
+    
+    <!-- Hidden video element for camera -->
+    <video id="cam" autoplay playsinline style="display:none"></video>
+
+    <script>
+        // DOM elements
+        const nameEl = document.getElementById('name');
+        const genderEl = document.getElementById('gender');
+        const dobEl = document.getElementById('dob');
+        const addressEl = document.getElementById('address');
+        const aadhaarEl = document.getElementById('aadhaar');
+        
+        const photoImg = document.getElementById('cardPhoto');
+        const cameraPreview = document.getElementById('camera-preview');
+        const liveCamera = document.getElementById('live-camera');
+        const video = document.getElementById('video');
+        
+        const cardName = document.getElementById('cardName');
+        const cardGender = document.getElementById('cardGender');
+        const cardDob = document.getElementById('cardDob');
+        const cardAddress = document.getElementById('cardAddress');
+        const cardId = document.getElementById('cardId');
+        const issueDate = document.getElementById('issueDate');
+        const validDate = document.getElementById('validDate');
+        
+        const camVideo = document.getElementById('cam');
+        let stream = null;
+        let capturedPhoto = null;
+        
+        // Tab functionality
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                // Remove active class from all tabs and contents
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                
+                // Add active class to clicked tab and corresponding content
+                tab.classList.add('active');
+                document.getElementById(`${tab.dataset.tab}-tab`).classList.add('active');
+            });
+        });
+        
+        // Camera controls
+        document.getElementById('startCameraBtn').addEventListener('click', async () => {
+            if (stream) {
+                // Stop camera if already active
+                stream.getTracks().forEach(track => track.stop());
+                stream = null;
+                document.getElementById('startCameraBtn').innerHTML = '<i class="fas fa-camera"></i> Start Camera';
+                cameraPreview.classList.remove('hidden');
+                liveCamera.classList.add('hidden');
+                document.getElementById('capturePhotoBtn').disabled = true;
+                return;
+            }
+            
+            try {
+                stream = await navigator.mediaDevices.getUserMedia({ 
+                    video: { 
+                        width: 150, 
+                        height: 150,
+                        facingMode: 'user'
+                    }, 
+                    audio: false 
+                });
+                
+                video.srcObject = stream;
+                cameraPreview.classList.add('hidden');
+                liveCamera.classList.remove('hidden');
+                document.getElementById('capturePhotoBtn').disabled = false;
+                document.getElementById('startCameraBtn').innerHTML = '<i class="fas fa-stop"></i> Stop Camera';
+            } catch (err) {
+                console.error("Error accessing camera: ", err);
+                showNotification("Error accessing camera. Please check permissions.");
+            }
+        });
+        
+        // Capture photo
+        document.getElementById('capturePhotoBtn').addEventListener('click', () => {
+            if (!stream) {
+                showNotification("Start camera first or upload an image");
+                return;
+            }
+            
+            const canvas = document.createElement('canvas');
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            const context = canvas.getContext('2d');
+            context.drawImage(video, 0, 0, canvas.width, canvas.height);
+            
+            capturedPhoto = canvas.toDataURL('image/png');
+            
+            // Update preview
+            cameraPreview.innerHTML = `<img src="${capturedPhoto}" alt="Preview">`;
+            cameraPreview.classList.remove('hidden');
+            liveCamera.classList.add('hidden');
+            
+            // Update card photo
+            applyPhoto(capturedPhoto);
+            
+            // Stop camera stream
+            if (stream) {
+                stream.getTracks().forEach(track => track.stop());
+                stream = null;
+            }
+            
+            document.getElementById('capturePhotoBtn').disabled = true;
+            document.getElementById('startCameraBtn').innerHTML = '<i class="fas fa-camera"></i> Start Camera';
+            
+            showNotification("Photo captured successfully!");
+        });
+        
+        // Upload photo
+        document.getElementById('uploadPhotoBtn').addEventListener('click', () => {
+            document.getElementById('photoUpload').click();
+        });
+        
+        document.getElementById('photoUpload').addEventListener('change', (e) => {
+            if (e.target.files && e.target.files[0]) {
+                const reader = new FileReader();
+                
+                reader.onload = function(e) {
+                    capturedPhoto = e.target.result;
+                    
+                    // Update preview
+                    cameraPreview.innerHTML = `<img src="${capturedPhoto}" alt="Preview">`;
+                    cameraPreview.classList.remove('hidden');
+                    
+                    // Update card photo
+                    applyPhoto(capturedPhoto);
+                    
+                    // Hide live camera if active
+                    if (!liveCamera.classList.contains('hidden')) {
+                        liveCamera.classList.add('hidden');
+                        if (stream) {
+                            stream.getTracks().forEach(track => track.stop());
+                            stream = null;
+                            document.getElementById('startCameraBtn').innerHTML = '<i class="fas fa-camera"></i> Start Camera';
+                            document.getElementById('capturePhotoBtn').disabled = true;
+                        }
+                    }
+                    
+                    showNotification("Photo uploaded successfully!");
+                }
+                
+                reader.readAsDataURL(e.target.files[0]);
+            }
+        });
+        
+        // Generate card
+        document.getElementById('generateCardBtn').addEventListener('click', () => {
+            renderCard();
+            showNotification("Health Card generated successfully!");
+        });
+        
+        // Download card
+        document.getElementById('downloadCardBtn').addEventListener('click', () => {
+            exportCard();
+        });
+        
+        // Helper functions
+        function renderCard() {
+            cardName.textContent = (nameEl.value.trim() || '-').toUpperCase();
+            cardGender.textContent = genderEl.value || '-';
+            cardDob.textContent = formatDate(dobEl.value) || '-';
+            cardAddress.textContent = addressEl.value || '-';
+            cardId.textContent = generateHealthId();
+            
+            // Dates
+            const now = new Date();
+            issueDate.textContent = formatDateISO(now);
+            const next = new Date(now.getFullYear() + 5, now.getMonth(), now.getDate());
+            validDate.textContent = formatDateISO(next);
+            
+            // If photo already provided, show it
+            if (capturedPhoto) {
+                applyPhoto(capturedPhoto);
+            }
+        }
+        
+        function formatDate(d) {
+            if (!d) return '';
+            const dt = new Date(d);
+            if (isNaN(dt)) return d;
+            const dd = String(dt.getDate()).padStart(2, '0');
+            const mm = String(dt.getMonth() + 1).padStart(2, '0');
+            const yy = dt.getFullYear();
+            return dd + '/' + mm + '/' + yy;
+        }
+        
+        function formatDateISO(dt) {
+            if (!(dt instanceof Date)) dt = new Date(dt);
+            return String(dt.getDate()).padStart(2, '0') + '/' + 
+                   String(dt.getMonth() + 1).padStart(2, '0') + '/' + 
+                   dt.getFullYear();
+        }
+        
+        function generateHealthId() {
+            const prefix = 'BIH';
+            const randomNum = Math.floor(100000 + Math.random() * 900000);
+            return `${prefix}-${randomNum}`;
+        }
+        
+        function applyPhoto(dataUrl) {
+            photoImg.src = dataUrl;
+        }
+        
+        function showNotification(message) {
+            const notification = document.getElementById('notification');
+            const notificationText = document.getElementById('notificationText');
+            
+            notificationText.textContent = message;
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+        
+        async function exportCard() {
+            // In a real application, you would use html2canvas or similar library
+            // For this demo, we'll create a simple download simulation
+            
+            const cardElement = document.querySelector('.health-card');
+            
+            // Create a temporary canvas to "capture" the card
+            const tempCanvas = document.createElement('canvas');
+            const tempContext = tempCanvas.getContext('2d');
+            
+            // Set canvas size to match card
+            tempCanvas.width = 350;
+            tempCanvas.height = 220;
+            
+            // Fill with card background
+            tempContext.fillStyle = '#1a5276';
+            tempContext.fillRect(0, 0, 350, 220);
+            
+            // Add some text to indicate this is a simulation
+            tempContext.fillStyle = 'white';
+            tempContext.font = 'bold 16px Arial';
+            tempContext.textAlign = 'center';
+            tempContext.fillText('Bihar Health Card', 175, 100);
+            tempContext.font = '12px Arial';
+            tempContext.fillText('(In a real app, this would be the actual card)', 175, 120);
+            
+            // Create download link
+            const link = document.createElement('a');
+            link.download = 'bihar-health-card.png';
+            link.href = tempCanvas.toDataURL('image/png');
+            link.click();
+            
+            showNotification("Card downloaded successfully!");
+        }
+        
+        // Stop camera on page unload
+        window.addEventListener('beforeunload', () => {
+            if (stream) stream.getTracks().forEach(t => t.stop());
+        });
+        
+        // Initial render
+        renderCard();
+    </script>
+</body>
+</html>
